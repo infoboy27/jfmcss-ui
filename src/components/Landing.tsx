@@ -35,6 +35,7 @@ const I18N = {
     workPrev: "Anterior",
     workNext: "Siguiente",
     trustedLabel: "Confían en nosotros",
+    trustedBody: "Clínicas y empresas que ya usan software hecho por JFMCSS.",
     aboutTitle: "Sobre nosotros",
     aboutBody:
       "JFMCSS es un estudio de software que combina ingeniería y diseño de producto para construir aplicaciones funcionales, escalables y fáciles de usar, desde el prototipo hasta producción.",
@@ -80,6 +81,7 @@ const I18N = {
     workPrev: "Previous",
     workNext: "Next",
     trustedLabel: "Trusted by",
+    trustedBody: "Clinics and companies already running software built by JFMCSS.",
     aboutTitle: "About us",
     aboutBody:
       "JFMCSS is a software studio combining engineering and product design to build functional, scalable, easy-to-use applications, from prototype to production.",
@@ -316,6 +318,24 @@ export default function Landing() {
         </div>
       </header>
 
+      {/* CONFÍAN EN NOSOTROS */}
+      <section className="lp-wrap lp-trust-wrap" aria-labelledby="lp-trust-title">
+        <div className="lp-trust">
+          <div className="lp-trust-copy">
+            <h2 id="lp-trust-title">{t.trustedLabel}</h2>
+            <p>{t.trustedBody}</p>
+          </div>
+          <ul className="lp-trust-logos">
+            {TRUSTED_LOGOS.map((logo) => (
+              <li key={logo.name}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={logo.img} alt={logo.name} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* SERVICIOS */}
       <section id="servicios" className="lp-wrap lp-section">
         <h2>{t.servicesTitle}</h2>
@@ -365,13 +385,6 @@ export default function Landing() {
               </div>
               {pr.desc && <p>{pr.desc}</p>}
             </article>
-          ))}
-        </div>
-        <div className="lp-logos">
-          <span>{t.trustedLabel}</span>
-          {TRUSTED_LOGOS.map((logo) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={logo.name} src={logo.img} alt={logo.name} />
           ))}
         </div>
       </section>

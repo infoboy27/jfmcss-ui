@@ -78,9 +78,16 @@ body:has(.lp) { background: #f2f4fa; }
 .lp-shot h3 { font-size: 24px; }
 .lp-shot p { margin: 6px 8px 4px; font-size: 15px; color: #4a5470; }
 .lp-chip { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--bg); border: 1.5px solid var(--ink); white-space: nowrap; }
-.lp-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 70px; padding: 40px 0 0; }
-.lp-logos span { font-weight: 700; }
-.lp-logos img { height: 64px; width: auto; max-width: 240px; object-fit: contain; }
+
+/* confían en nosotros */
+.lp-trust-wrap { margin-top: 28px; }
+.lp-trust { display: grid; grid-template-columns: .8fr 1.6fr; gap: 40px; align-items: center; background: #fff; border: 2.5px solid var(--ink); border-radius: 28px; box-shadow: 6px 6px 0 var(--ink); padding: 36px 40px; }
+.lp-trust-copy h2 { font-size: 40px; font-weight: 800; line-height: 1.05; margin-bottom: 10px; }
+.lp-trust-copy p { margin: 0; color: #4a5470; font-size: 16px; }
+.lp-trust-logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.lp-trust-logos li { display: grid; place-items: center; height: 150px; padding: 20px 28px; border: 1.5px solid #dfe4f0; border-radius: 20px; background: #fff; transition: border-color .15s, transform .15s; }
+.lp-trust-logos li:hover { border-color: var(--cobalt); transform: translateY(-2px); }
+.lp-trust-logos img { max-width: 100%; max-height: 110px; width: auto; height: auto; object-fit: contain; display: block; }
 
 .lp-about { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
 .lp-about h2 { margin-bottom: 20px; }
@@ -138,9 +145,10 @@ body:has(.lp) { background: #f2f4fa; }
   .lp-tile { min-height: 200px; padding: 26px; }
   .lp-arrows { display: none; }
   .lp-shot { flex-basis: 86%; }
-  .lp-logos { gap: 24px; }
-  .lp-logos img { height: 44px; }
-  .lp-about, .lp-band { grid-template-columns: 1fr; }
+  .lp-about, .lp-band, .lp-trust { grid-template-columns: 1fr; }
+  .lp-trust { padding: 26px 22px; gap: 20px; box-shadow: 4px 4px 0 var(--ink); }
+  .lp-trust-copy h2 { font-size: 30px; }
+  .lp-trust-logos li { height: 120px; }
   .lp-band { padding: 44px 24px; border-radius: 26px; }
   .lp-band h2 { font-size: 46px; }
   .lp-form .lp-btn { font-size: 16px; padding: 16px 18px; }

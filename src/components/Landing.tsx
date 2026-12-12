@@ -1,14 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import * as THREE from "three";
 import type { StoredProject } from "@/lib/portfolio";
 
 // ── Config ────────────────────────────────────────────────────────────────────
 // Número de WhatsApp con código de país (RD = 1): +1 849 401 2358
 const WHATSAPP_NUMBER = "18494012358";
 const DEFAULT_LANG: Lang = "es";
-const ANIMATION_SPEED = 1;
 
 type Lang = "es" | "en";
 
@@ -16,76 +14,92 @@ type Lang = "es" | "en";
 const I18N = {
   es: {
     navServices: "Servicios",
+    navWork: "Trabajo",
     navAbout: "Nosotros",
-    navWork: "Portafolio",
     navContact: "Contacto",
-    badge: "software studio",
-    heroTitle1: "Convertimos ideas en",
-    heroTitle2: "software que funciona",
+    pill: "Respondemos en 24h",
+    heroTitle1: "Tu idea,",
+    heroTitle2: "convertida en app.",
     heroSub:
-      "Apps móviles, plataformas web y soluciones digitales a la medida. Desarrollo moderno, práctico y orientado a resolver necesidades reales.",
+      "Apps móviles, plataformas web y automatización a la medida para empresas y emprendedores.",
     ctaPrimary: "Inicia tu proyecto",
-    ctaSecondary: "Ver trabajo",
-    servicesTitle: "Servicios",
+    heroStats: [
+      ["+30", "proyectos"],
+      ["+10", "años"],
+      ["100%", "a la medida"],
+    ],
+    heroLaptopAlt: "Medisoft: panel de una clínica",
+    heroPhoneAlt: "RentApp en el móvil",
+    servicesTitle: "Qué hacemos",
+    workTitle: "Trabajo reciente",
+    workPrev: "Anterior",
+    workNext: "Siguiente",
+    trustedLabel: "Confían en nosotros",
     aboutTitle: "Sobre nosotros",
-    aboutBody1:
-      "JFMCSS es un estudio de desarrollo de software que combina ingeniería, diseño de producto y nuevas tecnologías para construir aplicaciones funcionales, escalables y fáciles de usar.",
-    aboutBody2:
-      "Trabajamos con empresas, profesionales y emprendedores que necesitan convertir una idea en un producto digital real — desde el prototipo hasta la infraestructura en producción.",
-    workTitle: "Portafolio",
-    contactTitle: "Hablemos",
+    aboutBody:
+      "JFMCSS es un estudio de software que combina ingeniería y diseño de producto para construir aplicaciones funcionales, escalables y fáciles de usar, desde el prototipo hasta producción.",
+    contactTitle1: "¿Listo para",
+    contactTitle2: "construir?",
     contactBody:
-      "Cuéntanos qué quieres construir. Respondemos en menos de 24 horas.",
+      "Cuéntanos qué quieres construir. Te respondemos en menos de 24 horas.",
     formName: "Nombre",
     formEmail: "Email",
     formMessage: "¿Qué quieres construir?",
-    formSend: "Enviar mensaje",
+    formSend: "Inicia tu proyecto por WhatsApp",
     formThanks: "✓ Te llevamos a WhatsApp para enviar tu mensaje. Te contactaremos pronto.",
     waIntro: "Hola JFMCSS, quiero cotizar un proyecto.",
     waName: "Nombre",
     waMessage: "Mensaje",
     footerTag: "construido con código y café",
-    waLabel: "Escríbenos",
+    waLabel: "Escríbenos por WhatsApp",
     waText: "Hola JFMCSS, quiero cotizar un proyecto",
-    langButton: "ES → EN",
+    langButton: "EN",
+    langLabel: "Switch to English",
     noImg: "sin imagen — agrégala en el admin",
-    trustedLabel: "Empresas que confían en nosotros",
   },
   en: {
     navServices: "Services",
-    navAbout: "About",
     navWork: "Work",
+    navAbout: "About",
     navContact: "Contact",
-    badge: "software studio",
-    heroTitle1: "We turn ideas into",
-    heroTitle2: "software that works",
+    pill: "We reply within 24h",
+    heroTitle1: "Your idea,",
+    heroTitle2: "turned into an app.",
     heroSub:
-      "Mobile apps, web platforms and custom digital solutions. Modern, practical development focused on solving real needs.",
+      "Custom mobile apps, web platforms and automation for companies and founders.",
     ctaPrimary: "Start your project",
-    ctaSecondary: "See our work",
-    servicesTitle: "Services",
+    heroStats: [
+      ["+30", "projects"],
+      ["+10", "years"],
+      ["100%", "custom built"],
+    ],
+    heroLaptopAlt: "Medisoft: clinic dashboard",
+    heroPhoneAlt: "RentApp on mobile",
+    servicesTitle: "What we do",
+    workTitle: "Recent work",
+    workPrev: "Previous",
+    workNext: "Next",
+    trustedLabel: "Trusted by",
     aboutTitle: "About us",
-    aboutBody1:
-      "JFMCSS is a software development studio combining engineering, product design and new technologies to build functional, scalable, easy-to-use applications.",
-    aboutBody2:
-      "We work with companies, professionals and founders who need to turn an idea into a real digital product — from prototype to production infrastructure.",
-    workTitle: "Work",
-    contactTitle: "Let's talk",
+    aboutBody:
+      "JFMCSS is a software studio combining engineering and product design to build functional, scalable, easy-to-use applications, from prototype to production.",
+    contactTitle1: "Ready to",
+    contactTitle2: "build?",
     contactBody: "Tell us what you want to build. We reply within 24 hours.",
     formName: "Name",
     formEmail: "Email",
     formMessage: "What do you want to build?",
-    formSend: "Send message",
+    formSend: "Start your project on WhatsApp",
     formThanks: "✓ Taking you to WhatsApp to send your message. We will get back to you soon.",
     waIntro: "Hi JFMCSS, I want a project quote.",
     waName: "Name",
     waMessage: "Message",
     footerTag: "built with code & coffee",
-    waLabel: "Chat with us",
+    waLabel: "Chat with us on WhatsApp",
     waText: "Hi JFMCSS, I want a project quote",
-    langButton: "EN → ES",
+    langButton: "ES",
+    langLabel: "Cambiar a español",
     noImg: "no image — add it in the admin",
-    trustedLabel: "Companies that trust us",
   },
 } as const;
 
@@ -161,27 +175,41 @@ const STATS: Record<Lang, { value: string; label: string }[]> = {
   ],
 };
 
-const FALLBACK_PROJECTS: Record<
-  Lang,
-  { tag: string; title: string; desc: string; placeholder: string }[]
-> = {
+// Proyectos reales (capturas con datos ficticios) que se muestran si el admin
+// todavía no tiene proyectos guardados. Al guardar proyectos en /admin, esos mandan.
+const FALLBACK_PROJECTS: Record<Lang, { tag: string; title: string; desc: string; img: string }[]> = {
   es: [
-    { tag: "App móvil", title: "Proyecto destacado 1", desc: "Administra estos proyectos desde la página admin (enlace en el pie).", placeholder: "screenshot app móvil" },
-    { tag: "Plataforma web", title: "Proyecto destacado 2", desc: "Administra estos proyectos desde la página admin (enlace en el pie).", placeholder: "screenshot plataforma web" },
-    { tag: "Automatización", title: "Proyecto destacado 3", desc: "Administra estos proyectos desde la página admin (enlace en el pie).", placeholder: "screenshot dashboard" },
+    { tag: "Gestión clínica", title: "Medisoft", desc: "Citas, pacientes, facturación e inventario para clínicas.", img: "/assets/work/medisoft-citas.png" },
+    { tag: "Alquileres", title: "RentApp", desc: "Propiedades, contratos, pagos y mantenimiento en un panel.", img: "/assets/work/rentapp-pagos.png" },
+    { tag: "IA + video", title: "ContentCreator", desc: "Genera y programa videos cortos con IA para varios canales.", img: "/assets/work/contentcreator-semana.png" },
   ],
   en: [
-    { tag: "Mobile app", title: "Featured project 1", desc: "Manage these projects from the admin page (link in the footer).", placeholder: "screenshot app móvil" },
-    { tag: "Web platform", title: "Featured project 2", desc: "Manage these projects from the admin page (link in the footer).", placeholder: "screenshot plataforma web" },
-    { tag: "Automation", title: "Featured project 3", desc: "Manage these projects from the admin page (link in the footer).", placeholder: "screenshot dashboard" },
+    { tag: "Clinic management", title: "Medisoft", desc: "Appointments, patients, billing and inventory for clinics.", img: "/assets/work/medisoft-citas.png" },
+    { tag: "Rentals", title: "RentApp", desc: "Properties, leases, payments and maintenance in one dashboard.", img: "/assets/work/rentapp-pagos.png" },
+    { tag: "AI + video", title: "ContentCreator", desc: "Generates and schedules short AI videos across channels.", img: "/assets/work/contentcreator-semana.png" },
   ],
 };
+
+// Cada tarjeta muestra un servicio principal y uno complementario (índices de SERVICES).
+const SERVICE_TILES: [number, number][] = [
+  [0, 4],
+  [1, 5],
+  [2, 3],
+];
+
+function WhatsAppIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5 13.9c-.2.6-1.2 1.1-1.7 1.2-.4 0-.9.2-3.1-.6-2.6-1-4.3-3.7-4.4-3.9-.1-.2-1.1-1.4-1.1-2.7s.7-1.9 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.7 1.8.8 1.9c.1.1.1.3 0 .5l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.9.9c.2.1.4.2.4.3.1.1.1.5-.2 1.2z" />
+    </svg>
+  );
+}
 
 export default function Landing() {
   const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
   const [sent, setSent] = useState(false);
   const [portfolio, setPortfolio] = useState<StoredProject[] | null>(null);
-  const canvasHost = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
 
   const es = lang === "es";
   const t = I18N[lang];
@@ -190,9 +218,7 @@ export default function Landing() {
     fetch("/api/portfolio")
       .then((r) => r.json())
       .then((d: { projects?: StoredProject[] }) => {
-        setPortfolio(
-          Array.isArray(d.projects) && d.projects.length ? d.projects : null,
-        );
+        setPortfolio(Array.isArray(d.projects) && d.projects.length ? d.projects : null);
       })
       .catch(() => {});
   }, []);
@@ -203,9 +229,7 @@ export default function Landing() {
     refreshPortfolio();
     const onFocus = () => refreshPortfolio();
     window.addEventListener("focus", onFocus);
-    return () => {
-      window.removeEventListener("focus", onFocus);
-    };
+    return () => window.removeEventListener("focus", onFocus);
   }, [refreshPortfolio]);
 
   useEffect(() => {
@@ -218,184 +242,12 @@ export default function Landing() {
     localStorage.setItem("jfmcss-lang", next);
   };
 
-  // ── Escena 3D (Three.js) ────────────────────────────────────────────────────
-  useEffect(() => {
-    const host = canvasHost.current;
-    if (!host) return;
-
-    const mouse = { x: 0, y: 0 };
-    const onMove = (e: MouseEvent) => {
-      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-    window.addEventListener("mousemove", onMove);
-
-    const W = () => host.clientWidth;
-    const H = () => host.clientHeight;
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x05070d, 0.055);
-    const camera = new THREE.PerspectiveCamera(50, W() / H(), 0.1, 100);
-    camera.position.set(0, 0.4, 11);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(W(), H());
-    host.appendChild(renderer.domElement);
-
-    const group = new THREE.Group();
-    scene.add(group);
-    // mantiene la figura en el lado derecho del área visible en cualquier zoom/aspecto
-    const fit = () => {
-      const aspect = W() / Math.max(1, H());
-      const halfW = Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.position.z * aspect;
-      group.position.x = Math.max(2.2, Math.min(halfW * 0.52, 7));
-      const s = Math.max(0.65, Math.min(1, aspect / 1.7));
-      group.scale.set(s, s, s);
-    };
-    fit();
-
-    // red de nodos
-    const NODES = 46,
-      R = 3.4;
-    const nodePos: THREE.Vector3[] = [];
-    for (let i = 0; i < NODES; i++) {
-      const phi = Math.acos(2 * Math.random() - 1),
-        th = Math.random() * Math.PI * 2;
-      const r = R * (0.55 + Math.random() * 0.45);
-      nodePos.push(
-        new THREE.Vector3(
-          r * Math.sin(phi) * Math.cos(th),
-          r * Math.cos(phi) * 0.8,
-          r * Math.sin(phi) * Math.sin(th),
-        ),
-      );
-    }
-    const nodeGeo = new THREE.SphereGeometry(0.055, 10, 10);
-    const nodeMatA = new THREE.MeshBasicMaterial({ color: 0x00cafe });
-    const nodeMatB = new THREE.MeshBasicMaterial({ color: 0x4a78ec });
-    const pulses: THREE.Mesh[] = [];
-    nodePos.forEach((p, i) => {
-      const m = new THREE.Mesh(nodeGeo, i % 3 === 0 ? nodeMatA : nodeMatB);
-      m.position.copy(p);
-      m.userData.base = 0.7 + Math.random() * 0.9;
-      m.userData.ph = Math.random() * Math.PI * 2;
-      group.add(m);
-      pulses.push(m);
-    });
-    // aristas entre vecinos cercanos
-    const edges: THREE.Vector3[] = [];
-    for (let i = 0; i < NODES; i++)
-      for (let j = i + 1; j < NODES; j++) {
-        if (nodePos[i].distanceTo(nodePos[j]) < 1.9) edges.push(nodePos[i], nodePos[j]);
-      }
-    const lineGeo = new THREE.BufferGeometry().setFromPoints(edges);
-    const lines = new THREE.LineSegments(
-      lineGeo,
-      new THREE.LineBasicMaterial({ color: 0x1050d0, transparent: true, opacity: 0.35 }),
-    );
-    group.add(lines);
-
-    // cilindros de base de datos
-    const db = new THREE.Group();
-    const dbMat = new THREE.MeshBasicMaterial({ color: 0x4a78ec, wireframe: true, transparent: true, opacity: 0.5 });
-    for (let i = 0; i < 3; i++) {
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.42, 22, 1), dbMat);
-      cyl.position.y = i * 0.62 - 0.62;
-      db.add(cyl);
-    }
-    db.position.set(-1.4, -2.2, 1.2);
-    db.scale.set(0.9, 0.9, 0.9);
-    group.add(db);
-
-    // fragmentos de código flotantes
-    const makeTextSprite = (text: string, color: string) => {
-      const c = document.createElement("canvas");
-      c.width = 512;
-      c.height = 128;
-      const ctx = c.getContext("2d")!;
-      ctx.font = '500 54px "JetBrains Mono", monospace';
-      ctx.fillStyle = color;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(text, 256, 64);
-      const tex = new THREE.CanvasTexture(c);
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.85 });
-      const sp = new THREE.Sprite(mat);
-      sp.scale.set(3.2, 0.8, 1);
-      return sp;
-    };
-    const frags: THREE.Sprite[] = [];
-    const texts: [string, string][] = [
-      ["</>", "#00cafe"],
-      ["{ api }", "#7d8fd0"],
-      ["deploy()", "#4a78ec"],
-      ["SELECT *", "#00cafe"],
-      ["npm run build", "#7d8fd0"],
-    ];
-    texts.forEach(([txt, col], i) => {
-      const sp = makeTextSprite(txt, col);
-      const a = (i / texts.length) * Math.PI * 2;
-      sp.userData = { a, r: 4.6 + (i % 2) * 0.9, y: -1.5 + i * 0.9, sp: 0.12 + (i % 3) * 0.04 };
-      group.add(sp);
-      frags.push(sp);
-    });
-
-    // partículas ambientales
-    const pGeo = new THREE.BufferGeometry();
-    const pCount = 350,
-      pArr = new Float32Array(pCount * 3);
-    for (let i = 0; i < pCount * 3; i++) pArr[i] = (Math.random() - 0.5) * 30;
-    pGeo.setAttribute("position", new THREE.BufferAttribute(pArr, 3));
-    const points = new THREE.Points(
-      pGeo,
-      new THREE.PointsMaterial({ color: 0x3a4a75, size: 0.045, transparent: true, opacity: 0.7 }),
-    );
-    scene.add(points);
-
-    const onResize = () => {
-      camera.aspect = W() / Math.max(1, H());
-      camera.updateProjectionMatrix();
-      renderer.setSize(W(), H());
-      fit();
-    };
-    window.addEventListener("resize", onResize);
-    const ro = new ResizeObserver(onResize);
-    ro.observe(host);
-
-    let raf = 0;
-    const clock = new THREE.Clock();
-    const tick = () => {
-      const time = clock.getElapsedTime();
-      const speed = ANIMATION_SPEED;
-      group.rotation.y = time * 0.08 * speed + mouse.x * 0.35;
-      group.rotation.x = mouse.y * 0.18;
-      db.rotation.y = time * 0.4 * speed;
-      pulses.forEach((m) => {
-        const s = m.userData.base + Math.sin(time * 1.6 * speed + m.userData.ph) * 0.35;
-        m.scale.set(s, s, s);
-      });
-      frags.forEach((f) => {
-        const a = f.userData.a + time * f.userData.sp * speed;
-        f.position.set(
-          Math.cos(a) * f.userData.r,
-          f.userData.y + Math.sin(time * 0.7 + f.userData.a) * 0.3,
-          Math.sin(a) * f.userData.r,
-        );
-      });
-      points.rotation.y = time * 0.01 * speed;
-      renderer.render(scene, camera);
-      raf = requestAnimationFrame(tick);
-    };
-    tick();
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("resize", onResize);
-      ro.disconnect();
-      renderer.dispose();
-      host.removeChild(renderer.domElement);
-    };
-  }, []);
+  const scrollWork = (dir: 1 | -1) => {
+    const el = track.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>(".lp-shot");
+    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 400) + 20), behavior: "smooth" });
+  };
 
   const projects = portfolio
     ? portfolio.map((pr) => ({
@@ -403,165 +255,160 @@ export default function Landing() {
         title: (es ? pr.title : pr.titleEn || pr.title) || "",
         desc: (es ? pr.desc : pr.descEn || pr.desc) || "",
         img: pr.img || null,
-        placeholder: t.noImg,
       }))
-    : FALLBACK_PROJECTS[lang].map((pr) => ({ ...pr, img: null as string | null }));
+    : FALLBACK_PROJECTS[lang];
 
-  const waLink = `https://wa.me/${WHATSAPP_NUMBER.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(t.waText)}`;
+  const waNumber = WHATSAPP_NUMBER.replace(/[^0-9]/g, "");
+  const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(t.waText)}`;
 
   return (
-    <div>
+    <div className="lp" id="top">
       {/* NAV */}
-      <nav className="main-nav">
-        <a href="#top" className="nav-brand">
+      <nav className="lp-nav lp-wrap">
+        <a href="#top" className="lp-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/logo-light.png" alt="JFMCSS" />
+          <img src="/assets/logo-light.png" alt="" />
           <span>JFMCSS</span>
         </a>
-        <div className="nav-links">
-          <a href="#servicios" className="nav-link">{t.navServices}</a>
-          <a href="#nosotros" className="nav-link">{t.navAbout}</a>
-          <a href="#portafolio" className="nav-link">{t.navWork}</a>
-          <a href="#contacto" className="nav-link">{t.navContact}</a>
-          <button type="button" className="lang-btn" onClick={toggleLang}>
-            {t.langButton}
-          </button>
+        <div className="lp-nav-links">
+          <a href="#servicios">{t.navServices}</a>
+          <a href="#trabajo">{t.navWork}</a>
+          <a href="#nosotros">{t.navAbout}</a>
+          <a href="#contacto">{t.navContact}</a>
         </div>
+        <button type="button" className="lp-lang" onClick={toggleLang} aria-label={t.langLabel}>
+          <span className={es ? "on" : ""}>ES</span>
+          <span className={es ? "" : "on"}>EN</span>
+        </button>
       </nav>
 
       {/* HERO */}
-      <header id="top">
-        <div id="canvas-host" ref={canvasHost} />
-        <div className="hero-fade" />
-        <div className="hero-wrap">
-          <div className="hero-inner">
-            <div className="hero-badge">
-              <span className="dot" />
-              {t.badge}
-            </div>
-            <h1 className="hero-title">
-              {t.heroTitle1} <span className="grad">{t.heroTitle2}</span>
+      <header className="lp-wrap">
+        <div className="lp-hero">
+          <div className="lp-hero-copy">
+            <span className="lp-pill">{t.pill}</span>
+            <h1>
+              {t.heroTitle1} <u>{t.heroTitle2}</u>
             </h1>
-            <p className="hero-sub">{t.heroSub}</p>
-            <div className="hero-ctas">
-              <a href="#contacto" className="cta-primary">{t.ctaPrimary} →</a>
-              <a href="#portafolio" className="cta-secondary">{t.ctaSecondary}</a>
+            <p>{t.heroSub}</p>
+            <a href={waLink} target="_blank" rel="noopener noreferrer" className="lp-btn">
+              <WhatsAppIcon size={22} />
+              {t.ctaPrimary}
+            </a>
+            <div className="lp-hero-stats">
+              {t.heroStats.map(([v, l]) => (
+                <span key={l}>
+                  <b>{v}</b> {l}
+                </span>
+              ))}
             </div>
-            <div className="hero-tags">
-              <span>{"// apps"}</span>
-              <span>{"// web"}</span>
-              <span>{"// data"}</span>
-              <span>{"// automation"}</span>
+          </div>
+          <div className="lp-devices" aria-hidden="false">
+            <div className="lp-laptop">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/work/medisoft-dashboard.png" alt={t.heroLaptopAlt} />
+            </div>
+            <div className="lp-phone">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/work/rentapp-dashboard-mobile.png" alt={t.heroPhoneAlt} />
             </div>
           </div>
         </div>
-        <div className="scroll-hint">▼ scroll</div>
       </header>
 
-      {/* TRUSTED BY */}
-      <div className="trusted-strip">
-        <div className="trusted-label">
-          <span className="dot" />
-          {t.trustedLabel}
+      {/* SERVICIOS */}
+      <section id="servicios" className="lp-wrap lp-section">
+        <h2>{t.servicesTitle}</h2>
+        <div className="lp-tiles">
+          {SERVICE_TILES.map(([main, extra]) => {
+            const svc = SERVICES[lang][main];
+            const plus = SERVICES[lang][extra];
+            return (
+              <div className="lp-tile" key={svc.icon}>
+                <div className="lp-tile-icon">
+                  <Icon name={svc.icon} />
+                </div>
+                <div>
+                  <h3>{svc.title}</h3>
+                  <p>{svc.desc}</p>
+                  <small>+ {plus.title}</small>
+                </div>
+              </div>
+            );
+          })}
         </div>
-        <div className="trusted-logos">
-          {TRUSTED_LOGOS.map((logo) => (
-            <div className="trusted-logo" key={logo.name}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logo.img} alt={logo.name} />
-            </div>
+      </section>
+
+      {/* TRABAJO */}
+      <section id="trabajo" className="lp-wrap lp-section lp-section-tight">
+        <div className="lp-row">
+          <h2>{t.workTitle}</h2>
+          <div className="lp-arrows">
+            <button type="button" onClick={() => scrollWork(-1)} aria-label={t.workPrev}>←</button>
+            <button type="button" onClick={() => scrollWork(1)} aria-label={t.workNext}>→</button>
+          </div>
+        </div>
+        <div className="lp-carousel" ref={track}>
+          {projects.map((pr, i) => (
+            <article className="lp-shot" key={`${pr.title}-${i}`}>
+              <div className="lp-shot-img">
+                {pr.img ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={pr.img} alt={pr.title} loading="lazy" />
+                ) : (
+                  <div className="lp-shot-empty">{t.noImg}</div>
+                )}
+              </div>
+              <div className="lp-shot-meta">
+                <h3>{pr.title}</h3>
+                {pr.tag && <span className="lp-chip">{pr.tag}</span>}
+              </div>
+              {pr.desc && <p>{pr.desc}</p>}
+            </article>
           ))}
         </div>
-      </div>
-
-      {/* SERVICIOS */}
-      <section id="servicios">
-        <div className="section-head">
-          <span className="num">01</span>
-          <h2>{t.servicesTitle}</h2>
-        </div>
-        <div className="services-grid">
-          {SERVICES[lang].map((svc, i) => (
-            <div className="svc-card" key={svc.icon}>
-              <div className={`svc-icon accent-${"abc"[i % 3]}`}>
-                <Icon name={svc.icon} />
-              </div>
-              <h3>{svc.title}</h3>
-              <p>{svc.desc}</p>
-            </div>
+        <div className="lp-logos">
+          <span>{t.trustedLabel}</span>
+          {TRUSTED_LOGOS.map((logo) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={logo.name} src={logo.img} alt={logo.name} />
           ))}
         </div>
       </section>
 
-      {/* SOBRE NOSOTROS */}
-      <section id="nosotros">
-        <div className="about-wrap">
-          <div className="about-text">
-            <div className="section-head">
-              <span className="num">02</span>
-              <h2>{t.aboutTitle}</h2>
-            </div>
-            <p>{t.aboutBody1}</p>
-            <p>{t.aboutBody2}</p>
+      {/* NOSOTROS */}
+      <section id="nosotros" className="lp-wrap lp-section lp-section-tight">
+        <div className="lp-about">
+          <div>
+            <h2>{t.aboutTitle}</h2>
+            <p>{t.aboutBody}</p>
           </div>
-          <div className="stats-grid">
+          <div className="lp-stats">
             {STATS[lang].map((st) => (
-              <div className="stat-card" key={st.label}>
-                <div className="value">{st.value}</div>
-                <div className="label">{st.label}</div>
+              <div key={st.label}>
+                <b>{st.value}</b>
+                <span>{st.label}</span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* PORTAFOLIO */}
-      <section id="portafolio">
-        <div className="section-head">
-          <span className="num">03</span>
-          <h2>{t.workTitle}</h2>
-        </div>
-        <div className="work-grid">
-          {projects.map((pr, i) => (
-            <div className="work-item" key={i}>
-              <div className="work-img">
-                {pr.img ? (
-                  <div
-                    className="img"
-                    role="img"
-                    aria-label={pr.title}
-                    style={{ backgroundImage: `url("${pr.img}")` }}
-                  />
-                ) : (
-                  <div className="placeholder">{pr.placeholder}</div>
-                )}
-              </div>
-              <div>
-                <div className="tag">{pr.tag}</div>
-                <h3>{pr.title}</h3>
-                <p>{pr.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* CONTACTO */}
-      <section id="contacto">
-        <div className="contact-wrap">
-          <div className="contact-text">
-            <div className="section-head">
-              <span className="num">04</span>
-              <h2>{t.contactTitle}</h2>
-            </div>
+      <section id="contacto" className="lp-wrap">
+        <div className="lp-band">
+          <div>
+            <h2>
+              {t.contactTitle1} <span>{t.contactTitle2}</span>
+            </h2>
             <p>{t.contactBody}</p>
-            <div className="contact-email">hello@jfmcss.com</div>
+            <a className="lp-mail" href="mailto:hello@jfmcss.com">hello@jfmcss.com</a>
           </div>
           {sent ? (
-            <div className="form-thanks">{t.formThanks}</div>
+            <div className="lp-thanks">{t.formThanks}</div>
           ) : (
             <form
-              className="contact-form"
+              className="lp-form"
               onSubmit={(e) => {
                 e.preventDefault();
                 const fd = new FormData(e.currentTarget);
@@ -572,39 +419,34 @@ export default function Landing() {
                   `Email: ${fd.get("email")}`,
                   `${t.waMessage}: ${fd.get("message")}`,
                 ].join("\n");
-                window.open(
-                  `https://wa.me/${WHATSAPP_NUMBER.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(msg)}`,
-                  "_blank",
-                  "noopener",
-                );
+                window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
                 setSent(true);
               }}
             >
-              <input name="name" required placeholder={t.formName} />
-              <input name="email" type="email" required placeholder={t.formEmail} />
-              <textarea name="message" required rows={5} placeholder={t.formMessage} />
-              <button type="submit">{t.formSend}</button>
+              <input name="name" required placeholder={t.formName} aria-label={t.formName} />
+              <input name="email" type="email" required placeholder={t.formEmail} aria-label={t.formEmail} />
+              <textarea name="message" required rows={4} placeholder={t.formMessage} aria-label={t.formMessage} />
+              <button type="submit" className="lp-btn">
+                <WhatsAppIcon size={20} />
+                {t.formSend}
+              </button>
             </form>
           )}
         </div>
       </section>
 
       {/* FOOTER */}
-      <footer>
-        <div className="footer-left">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/logo-light.png" alt="" />
-          <span className="footer-note">© 2026 JFMCSS · jfmcss.com</span>
-          <a href="/admin" className="admin-link">[admin]</a>
-        </div>
-        <span className="footer-note">{t.footerTag}</span>
+      <footer className="lp-footer lp-wrap">
+        <span>
+          © 2026 JFMCSS · <a href="mailto:hello@jfmcss.com">hello@jfmcss.com</a>{" "}
+          <a href="/admin" className="lp-admin">[admin]</a>
+        </span>
+        <span>{t.footerTag}</span>
       </footer>
 
       {/* WHATSAPP FLOTANTE */}
-      <a href={waLink} target="_blank" rel="noopener noreferrer" title="WhatsApp" className="wa-btn">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-          <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5 13.9c-.2.6-1.2 1.1-1.7 1.2-.4 0-.9.2-3.1-.6-2.6-1-4.3-3.7-4.4-3.9-.1-.2-1.1-1.4-1.1-2.7s.7-1.9 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.7 1.8.8 1.9c.1.1.1.3 0 .5l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.9.9c.2.1.4.2.4.3.1.1.1.5-.2 1.2z" />
-        </svg>
+      <a href={waLink} target="_blank" rel="noopener noreferrer" className="lp-float">
+        <WhatsAppIcon size={20} />
         {t.waLabel}
       </a>
     </div>

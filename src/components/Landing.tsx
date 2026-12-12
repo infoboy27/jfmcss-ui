@@ -28,8 +28,6 @@ const I18N = {
       ["+10", "años"],
       ["100%", "a la medida"],
     ],
-    heroLaptopAlt: "Medisoft: panel de una clínica",
-    heroPhoneAlt: "RentApp en el móvil",
     servicesTitle: "Qué hacemos",
     workTitle: "Trabajo reciente",
     workPrev: "Anterior",
@@ -78,8 +76,6 @@ const I18N = {
       ["+10", "years"],
       ["100%", "custom built"],
     ],
-    heroLaptopAlt: "Medisoft: clinic dashboard",
-    heroPhoneAlt: "RentApp on mobile",
     servicesTitle: "What we do",
     workTitle: "Recent work",
     workPrev: "Previous",
@@ -214,15 +210,35 @@ function WhatsAppIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-const HERO_LAPTOP = [
-  "/assets/hero/medisoft-dashboard.webp",
-  "/assets/hero/rentapp-dashboard.webp",
-  "/assets/hero/contentcreator-semana.webp",
-];
-const HERO_PHONE = [
-  "/assets/hero/rentapp-dashboard-mobile.webp",
-  "/assets/hero/medisoft-dashboard-mobile.webp",
-  "/assets/hero/rentapp-pagos-mobile.webp",
+const HERO_MS = 4600;
+const HERO_SLIDES = [
+  {
+    app: "Medisoft",
+    laptop: "/assets/hero/medisoft-dashboard.webp",
+    phone: "/assets/hero/medisoft-dashboard-mobile.webp",
+    cursor: [24, 64],
+    color: "#2563eb",
+    icon: "M8 2v3M16 2v3M3.5 9h17M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5Zm4 10 2 2 4-4",
+    toast: { es: ["Cita confirmada por WhatsApp", "María Pérez · 10:30 a. m."], en: ["Appointment confirmed on WhatsApp", "María Pérez · 10:30 a.m."] },
+  },
+  {
+    app: "RentApp",
+    laptop: "/assets/hero/rentapp-dashboard.webp",
+    phone: "/assets/hero/rentapp-pagos-mobile.webp",
+    cursor: [7, 46],
+    color: "#059669",
+    icon: "M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+    toast: { es: ["Pago registrado", "RD$18,000 · Los Prados 2A"], en: ["Payment received", "RD$18,000 · Los Prados 2A"] },
+  },
+  {
+    app: "ContentCreator",
+    laptop: "/assets/hero/contentcreator-studio.webp",
+    phone: "/assets/hero/contentcreator-semana-mobile.webp",
+    cursor: [16, 81],
+    color: "#f97316",
+    icon: "M4 5.5h11a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 17V7A1.5 1.5 0 0 1 4 5.5Zm12.5 5 5-3v9l-5-3",
+    toast: { es: ["Video publicado", "Vida con Dios · 07:00"], en: ["Video published", "Vida con Dios · 07:00"] },
+  },
 ];
 
 function splitWords(text: string, start: number) {
@@ -244,6 +260,28 @@ export default function Landing({
 }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [sent, setSent] = useState(false);
+  const [slide, setSlide] = useState(0);
+  const [cycle, setCycle] = useState(0);
+  const devicesRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setTimeout(() => {
+      if (document.hidden) return setCycle((c) => c + 1);
+      setSlide((s) => (s + 1) % HERO_SLIDES.length);
+    }, HERO_MS);
+    return () => window.clearTimeout(id);
+  }, [slide, cycle]);
+  const onDevicesMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = devicesRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 10}`);
+    el.style.setProperty("--rx", `${-((e.clientY - r.top) / r.height - 0.5) * 8}`);
+  };
+  const onDevicesLeave = () => {
+    devicesRef.current?.style.setProperty("--rx", "0");
+    devicesRef.current?.style.setProperty("--ry", "0");
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [showFloat, setShowFloat] = useState(false);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -387,18 +425,69 @@ export default function Landing({
               ))}
             </div>
           </div>
-          <div className="lp-devices" aria-hidden="false">
-            <div className="lp-laptop">
-              {HERO_LAPTOP.map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt={i === 0 ? t.heroLaptopAlt : ""} className="lp-slide" style={{ animationDelay: `${i * 4}s` }} />
+          <div className="lp-devices" ref={devicesRef} onMouseMove={onDevicesMove} onMouseLeave={onDevicesLeave}>
+            <div className="lp-device-tabs" role="tablist" aria-label="Apps">
+              {HERO_SLIDES.map((sl, i) => (
+                <button
+                  key={sl.app}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === slide}
+                  className={i === slide ? "on" : ""}
+                  onClick={() => setSlide(i)}
+                >
+                  <span className="lp-tab-dot" style={{ background: sl.color }} />
+                  {sl.app}
+                  {i === slide && <span className="lp-tab-bar" key={`bar-${slide}-${cycle}`} style={{ animationDuration: `${HERO_MS}ms` }} />}
+                </button>
               ))}
             </div>
-            <div className="lp-phone">
-              {HERO_PHONE.map((src, i) => (
+            <div className="lp-toast" key={`toast-${slide}-${cycle}`} style={{ animationDuration: `${HERO_MS}ms` }} aria-live="polite">
+              <span className="lp-toast-icon" style={{ background: HERO_SLIDES[slide].color }}>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={HERO_SLIDES[slide].icon} />
+                </svg>
+              </span>
+              <span>
+                <small>{HERO_SLIDES[slide].app}</small>
+                <b>{HERO_SLIDES[slide].toast[lang][0]}</b>
+                <em>{HERO_SLIDES[slide].toast[lang][1]}</em>
+              </span>
+            </div>
+            <div className="lp-laptop">
+              {HERO_SLIDES.map((sl, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt={i === 0 ? t.heroPhoneAlt : ""} className="lp-slide" style={{ animationDelay: `${i * 4 - 2}s` }} />
+                <img
+                  key={sl.laptop}
+                  src={sl.laptop}
+                  alt={i === slide ? `${sl.app}` : ""}
+                  className={`lp-screen${i === slide ? " is-on" : i === (slide + HERO_SLIDES.length - 1) % HERO_SLIDES.length ? " is-off" : ""}`}
+                />
               ))}
+              <span className="lp-glare" key={`gl-${slide}-${cycle}`} />
+              <span
+                className="lp-cursor"
+                key={`cur-${slide}-${cycle}`}
+                style={{ "--x": `${HERO_SLIDES[slide].cursor[0]}%`, "--y": `${HERO_SLIDES[slide].cursor[1]}%`, animationDuration: `${HERO_MS}ms` } as React.CSSProperties}
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path d="M4 2.5 19 13l-6.6 1.2L16 21l-2.6 1.2-3.6-6.8L5 20Z" fill="#0f1a2e" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
+                </svg>
+                <i />
+              </span>
+            </div>
+            <div className="lp-phone">
+              {HERO_SLIDES.map((sl, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={sl.phone}
+                  src={sl.phone}
+                  alt=""
+                  className={`lp-screen${i === slide ? " is-on" : i === (slide + HERO_SLIDES.length - 1) % HERO_SLIDES.length ? " is-off" : ""}`}
+                />
+              ))}
+              <span className="lp-glare" key={`glp-${slide}-${cycle}`} />
+              <span className="lp-tap" key={`tap-${slide}-${cycle}`} style={{ animationDuration: `${HERO_MS}ms` }} />
             </div>
           </div>
         </div>

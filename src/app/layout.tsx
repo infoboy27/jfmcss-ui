@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,11 +13,11 @@ export const metadata: Metadata = {
       "Apps móviles, plataformas web y soluciones digitales a la medida.",
     url: "https://jfmcss.com",
     siteName: "JFMCSS",
-    images: ["/assets/logo-stacked.png"],
+    images: [{ url: "/assets/og.jpg", width: 1200, height: 630, alt: "JFMCSS" }],
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/assets/logo-stacked.png"],
+    images: ["/assets/og.jpg"],
   },
   icons: {
     icon: "/assets/favicon.png",
@@ -24,13 +25,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const lang = (await cookies()).get("jfmcss-lang")?.value === "en" ? "en" : "es";
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

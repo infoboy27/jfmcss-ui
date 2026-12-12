@@ -1,14 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { StoredProject } from "@/lib/portfolio";
 
 // ── Config ────────────────────────────────────────────────────────────────────
 // Número de WhatsApp con código de país (RD = 1): +1 849 401 2358
 const WHATSAPP_NUMBER = "18494012358";
-const DEFAULT_LANG: Lang = "es";
-
 type Lang = "es" | "en";
+
+const LANG_COOKIE = "jfmcss-lang";
 
 // ── i18n ──────────────────────────────────────────────────────────────────────
 const I18N = {
@@ -44,7 +44,6 @@ const I18N = {
     contactBody:
       "Cuéntanos qué quieres construir. Te respondemos en menos de 24 horas.",
     formName: "Nombre",
-    formEmail: "Email",
     formMessage: "¿Qué quieres construir?",
     formSend: "Inicia tu proyecto por WhatsApp",
     formThanks: "✓ Te llevamos a WhatsApp para enviar tu mensaje. Te contactaremos pronto.",
@@ -56,6 +55,11 @@ const I18N = {
     waText: "Hola JFMCSS, quiero cotizar un proyecto",
     langButton: "EN",
     langLabel: "Switch to English",
+    menuOpen: "Abrir menú",
+    menuClose: "Cerrar menú",
+    processTitle: "Cómo trabajamos",
+    footerNav: "Secciones",
+    footerContact: "Contacto",
     noImg: "sin imagen — agrégala en el admin",
   },
   en: {
@@ -89,7 +93,6 @@ const I18N = {
     contactTitle2: "build?",
     contactBody: "Tell us what you want to build. We reply within 24 hours.",
     formName: "Name",
-    formEmail: "Email",
     formMessage: "What do you want to build?",
     formSend: "Start your project on WhatsApp",
     formThanks: "✓ Taking you to WhatsApp to send your message. We will get back to you soon.",
@@ -101,6 +104,11 @@ const I18N = {
     waText: "Hi JFMCSS, I want a project quote",
     langButton: "ES",
     langLabel: "Cambiar a español",
+    menuOpen: "Open menu",
+    menuClose: "Close menu",
+    processTitle: "How we work",
+    footerNav: "Sections",
+    footerContact: "Contact",
     noImg: "no image — add it in the admin",
   },
 } as const;
@@ -162,18 +170,17 @@ const SERVICES: Record<Lang, { icon: string; title: string; desc: string }[]> = 
   ],
 };
 
-const STATS: Record<Lang, { value: string; label: string }[]> = {
+// Proceso en 3 pasos (sección "Sobre nosotros"); reemplaza las cifras que ya están en el hero.
+const PROCESS: Record<Lang, { title: string; desc: string }[]> = {
   es: [
-    { value: "+10", label: "años programando" },
-    { value: "+30", label: "proyectos entregados" },
-    { value: "24h", label: "tiempo de respuesta" },
-    { value: "100%", label: "a la medida" },
+    { title: "Conversamos", desc: "Nos cuentas tu idea por WhatsApp y te respondemos en menos de 24 horas." },
+    { title: "Diseñamos", desc: "Definimos alcance, pantallas y presupuesto antes de escribir código." },
+    { title: "Construimos y lanzamos", desc: "Desarrollamos, probamos y publicamos tu app o plataforma." },
   ],
   en: [
-    { value: "+10", label: "years coding" },
-    { value: "+30", label: "projects shipped" },
-    { value: "24h", label: "response time" },
-    { value: "100%", label: "custom built" },
+    { title: "We talk", desc: "Tell us your idea on WhatsApp and we reply within 24 hours." },
+    { title: "We design", desc: "We define scope, screens and budget before writing code." },
+    { title: "We build and launch", desc: "We develop, test and ship your app or platform." },
   ],
 };
 
@@ -207,41 +214,81 @@ function WhatsAppIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-export default function Landing() {
-  const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
+export default function Landing({
+  initialLang,
+  initialProjects,
+}: {
+  initialLang: Lang;
+  initialProjects: StoredProject[];
+}) {
+  const [lang, setLang] = useState<Lang>(initialLang);
   const [sent, setSent] = useState(false);
-  const [portfolio, setPortfolio] = useState<StoredProject[] | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showFloat, setShowFloat] = useState(false);
+  const [edges, setEdges] = useState({ start: true, end: false });
   const track = useRef<HTMLDivElement>(null);
 
   const es = lang === "es";
   const t = I18N[lang];
+  const portfolio = initialProjects.length ? initialProjects : null;
 
-  const refreshPortfolio = useCallback(() => {
-    fetch("/api/portfolio")
-      .then((r) => r.json())
-      .then((d: { projects?: StoredProject[] }) => {
-        setPortfolio(Array.isArray(d.projects) && d.projects.length ? d.projects : null);
-      })
-      .catch(() => {});
-  }, []);
+  const saveLang = (next: Lang) => {
+    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    localStorage.setItem(LANG_COOKIE, next);
+  };
 
   useEffect(() => {
-    const saved = localStorage.getItem("jfmcss-lang");
-    if (saved === "es" || saved === "en") setLang(saved);
-    refreshPortfolio();
-    const onFocus = () => refreshPortfolio();
-    window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
-  }, [refreshPortfolio]);
+    // quien eligió idioma antes de la cookie lo tiene solo en localStorage
+    const saved = localStorage.getItem(LANG_COOKIE);
+    if (!document.cookie.includes(`${LANG_COOKIE}=`) && (saved === "es" || saved === "en") && saved !== initialLang) {
+      setLang(saved);
+      saveLang(saved);
+    }
+  }, [initialLang]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // botón flotante: aparece al pasar el hero y se oculta cuando se ve el formulario
+  useEffect(() => {
+    let contactVisible = false;
+    const update = () => setShowFloat(window.scrollY > 560 && !contactVisible);
+    const contact = document.getElementById("contacto");
+    const io = contact
+      ? new IntersectionObserver(([e]) => {
+          contactVisible = e.isIntersecting;
+          update();
+        })
+      : null;
+    if (contact && io) io.observe(contact);
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener("scroll", update);
+      io?.disconnect();
+    };
+  }, []);
+
+  // flechas del carrusel: se desactivan en los extremos
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const update = () =>
+      setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   const toggleLang = () => {
     const next: Lang = es ? "en" : "es";
     setLang(next);
-    localStorage.setItem("jfmcss-lang", next);
+    saveLang(next);
   };
 
   const scrollWork = (dir: 1 | -1) => {
@@ -266,22 +313,36 @@ export default function Landing() {
   return (
     <div className="lp" id="top">
       {/* NAV */}
-      <nav className="lp-nav lp-wrap">
+      <nav className={`lp-nav lp-wrap${menuOpen ? " open" : ""}`}>
         <a href="#top" className="lp-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/logo-light.png" alt="" />
+          <img src="/assets/logo-nav.png" alt="" width={38} height={38} />
           <span>JFMCSS</span>
         </a>
-        <div className="lp-nav-links">
+        <div className="lp-nav-links" id="lp-menu" onClick={() => setMenuOpen(false)}>
           <a href="#servicios">{t.navServices}</a>
           <a href="#trabajo">{t.navWork}</a>
           <a href="#nosotros">{t.navAbout}</a>
           <a href="#contacto">{t.navContact}</a>
         </div>
-        <button type="button" className="lp-lang" onClick={toggleLang} aria-label={t.langLabel}>
-          <span className={es ? "on" : ""}>ES</span>
-          <span className={es ? "" : "on"}>EN</span>
-        </button>
+        <div className="lp-nav-end">
+          <button type="button" className="lp-lang" onClick={toggleLang} aria-label={t.langLabel}>
+            <span className={es ? "on" : ""}>ES</span>
+            <span className={es ? "" : "on"}>EN</span>
+          </button>
+          <button
+            type="button"
+            className="lp-burger"
+            aria-expanded={menuOpen}
+            aria-controls="lp-menu"
+            aria-label={menuOpen ? t.menuClose : t.menuOpen}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
       </nav>
 
       {/* HERO */}
@@ -364,8 +425,8 @@ export default function Landing() {
         <div className="lp-row">
           <h2>{t.workTitle}</h2>
           <div className="lp-arrows">
-            <button type="button" onClick={() => scrollWork(-1)} aria-label={t.workPrev}>←</button>
-            <button type="button" onClick={() => scrollWork(1)} aria-label={t.workNext}>→</button>
+            <button type="button" onClick={() => scrollWork(-1)} aria-label={t.workPrev} disabled={edges.start}>←</button>
+            <button type="button" onClick={() => scrollWork(1)} aria-label={t.workNext} disabled={edges.end}>→</button>
           </div>
         </div>
         <div className="lp-carousel" ref={track}>
@@ -396,13 +457,19 @@ export default function Landing() {
             <h2>{t.aboutTitle}</h2>
             <p>{t.aboutBody}</p>
           </div>
-          <div className="lp-stats">
-            {STATS[lang].map((st) => (
-              <div key={st.label}>
-                <b>{st.value}</b>
-                <span>{st.label}</span>
-              </div>
-            ))}
+          <div className="lp-process">
+            <h3>{t.processTitle}</h3>
+            <ol>
+              {PROCESS[lang].map((step, i) => (
+                <li key={step.title}>
+                  <b>{i + 1}</b>
+                  <div>
+                    <strong>{step.title}</strong>
+                    <span>{step.desc}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
@@ -429,7 +496,6 @@ export default function Landing() {
                   t.waIntro,
                   "",
                   `${t.waName}: ${fd.get("name")}`,
-                  `Email: ${fd.get("email")}`,
                   `${t.waMessage}: ${fd.get("message")}`,
                 ].join("\n");
                 window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
@@ -437,7 +503,6 @@ export default function Landing() {
               }}
             >
               <input name="name" required placeholder={t.formName} aria-label={t.formName} />
-              <input name="email" type="email" required placeholder={t.formEmail} aria-label={t.formEmail} />
               <textarea name="message" required rows={4} placeholder={t.formMessage} aria-label={t.formMessage} />
               <button type="submit" className="lp-btn">
                 <WhatsAppIcon size={20} />
@@ -450,17 +515,43 @@ export default function Landing() {
 
       {/* FOOTER */}
       <footer className="lp-footer lp-wrap">
-        <span>
-          © 2026 JFMCSS · <a href="mailto:hello@jfmcss.com">hello@jfmcss.com</a>{" "}
-          <a href="/admin" className="lp-admin">[admin]</a>
-        </span>
-        <span>{t.footerTag}</span>
+        <div className="lp-footer-brand">
+          <a href="#top" className="lp-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/logo-nav.png" alt="" width={38} height={38} />
+            <span>JFMCSS</span>
+          </a>
+          <p>{t.heroSub}</p>
+        </div>
+        <nav aria-label={t.footerNav}>
+          <h4>{t.footerNav}</h4>
+          <a href="#servicios">{t.navServices}</a>
+          <a href="#trabajo">{t.navWork}</a>
+          <a href="#nosotros">{t.navAbout}</a>
+          <a href="#contacto">{t.navContact}</a>
+        </nav>
+        <div>
+          <h4>{t.footerContact}</h4>
+          <a href={waLink} target="_blank" rel="noopener noreferrer">WhatsApp · +1 849 401 2358</a>
+          <a href="mailto:hello@jfmcss.com">hello@jfmcss.com</a>
+        </div>
+        <div className="lp-footer-bottom">
+          <span>© 2026 JFMCSS</span>
+          <span>{t.footerTag}</span>
+        </div>
       </footer>
 
       {/* WHATSAPP FLOTANTE */}
-      <a href={waLink} target="_blank" rel="noopener noreferrer" className="lp-float">
-        <WhatsAppIcon size={20} />
-        {t.waLabel}
+      <a
+        href={waLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`lp-float${showFloat ? " show" : ""}`}
+        aria-label={t.waLabel}
+        tabIndex={showFloat ? 0 : -1}
+      >
+        <WhatsAppIcon size={24} />
+        <span>{t.waLabel}</span>
       </a>
     </div>
   );

@@ -34,7 +34,7 @@ export default function AdminLogin({ configured }: { configured: boolean }) {
       <nav className="admin-nav">
         <div className="admin-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/logo-light.png" alt="JFMCSS" />
+          <img src="/assets/logo-nav.png" alt="JFMCSS" />
           <span className="admin-brand-name">JFMCSS</span>
           <span className="admin-badge">admin · portafolio</span>
         </div>

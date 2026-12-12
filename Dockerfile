@@ -10,6 +10,9 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
+# El servidor usa umask 0007: las carpetas que crea git quedan 770 y el usuario
+# nextjs no puede leer public/ (EACCES al arrancar). Se normalizan aquí.
+RUN chmod -R a+rX public
 
 FROM node:22-alpine AS runner
 WORKDIR /app

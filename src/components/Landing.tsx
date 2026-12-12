@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { StoredProject } from "@/lib/portfolio";
 
 // ── Config ────────────────────────────────────────────────────────────────────
@@ -214,6 +214,27 @@ function WhatsAppIcon({ size = 20 }: { size?: number }) {
   );
 }
 
+const HERO_LAPTOP = [
+  "/assets/hero/medisoft-dashboard.webp",
+  "/assets/hero/rentapp-dashboard.webp",
+  "/assets/hero/contentcreator-semana.webp",
+];
+const HERO_PHONE = [
+  "/assets/hero/rentapp-dashboard-mobile.webp",
+  "/assets/hero/medisoft-dashboard-mobile.webp",
+  "/assets/hero/rentapp-pagos-mobile.webp",
+];
+
+function splitWords(text: string, start: number) {
+  const words = text.split(" ");
+  return words.map((w, i) => (
+    <Fragment key={i}>
+      <span className="lp-word" style={{ animationDelay: `${0.15 + (start + i) * 0.12}s` }}>{w}</span>
+      {i < words.length - 1 ? " " : null}
+    </Fragment>
+  ));
+}
+
 export default function Landing({
   initialLang,
   initialProjects,
@@ -351,7 +372,7 @@ export default function Landing({
           <div className="lp-hero-copy">
             <span className="lp-pill">{t.pill}</span>
             <h1>
-              {t.heroTitle1} <u>{t.heroTitle2}</u>
+              {splitWords(t.heroTitle1, 0)} <u>{splitWords(t.heroTitle2, t.heroTitle1.split(" ").length)}</u>
             </h1>
             <p>{t.heroSub}</p>
             <a href={waLink} target="_blank" rel="noopener noreferrer" className="lp-btn">
@@ -368,12 +389,16 @@ export default function Landing({
           </div>
           <div className="lp-devices" aria-hidden="false">
             <div className="lp-laptop">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/work/medisoft-dashboard.png" alt={t.heroLaptopAlt} />
+              {HERO_LAPTOP.map((src, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={src} src={src} alt={i === 0 ? t.heroLaptopAlt : ""} className="lp-slide" style={{ animationDelay: `${i * 4}s` }} />
+              ))}
             </div>
             <div className="lp-phone">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/work/rentapp-dashboard-mobile.png" alt={t.heroPhoneAlt} />
+              {HERO_PHONE.map((src, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={src} src={src} alt={i === 0 ? t.heroPhoneAlt : ""} className="lp-slide" style={{ animationDelay: `${i * 4 - 2}s` }} />
+              ))}
             </div>
           </div>
         </div>
